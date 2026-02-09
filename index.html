@@ -205,8 +205,24 @@
         // Check if we have a valid session from the reset link
         async function init() {
             try {
-                // Get the session from the URL hash
+                // First, check if there's a hash in the URL (Supabase sends tokens here)
+                const hashParams = new URLSearchParams(window.location.hash.substring(1));
+                const accessToken = hashParams.get('access_token');
+                const type = hashParams.get('type');
+
+                console.log('Hash params:', { accessToken: !!accessToken, type });
+
+                // If we have an access token and it's a recovery type, proceed
+                if (accessToken && type === 'recovery') {
+                    loading.style.display = 'none';
+                    resetForm.style.display = 'block';
+                    return;
+                }
+
+                // Otherwise try to get existing session
                 const { data: { session }, error } = await supabaseClient.auth.getSession();
+
+                console.log('Session check:', { hasSession: !!session, error });
 
                 loading.style.display = 'none';
 
@@ -217,6 +233,7 @@
 
                 resetForm.style.display = 'block';
             } catch (err) {
+                console.error('Init error:', err);
                 loading.style.display = 'none';
                 showMessage('Error loading reset page. Please try again.', 'error');
             }
