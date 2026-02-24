@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Reset Password - CebuSnaps</title>
+    <title id="pageTitle">Reset Password</title>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
         * {
@@ -150,7 +150,7 @@
 <body>
     <div class="container">
         <h1>🔐 Reset Password</h1>
-        <p class="subtitle">CebuSnaps</p>
+        <p class="subtitle" id="subtitle">Loading...</p>
 
         <div id="loading" class="loading">
             <div class="spinner"></div>
@@ -182,18 +182,29 @@
             <div class="message success" style="margin-bottom: 20px;">
                 ✅ Password reset successful!
             </div>
-            <p style="color: #666; margin-bottom: 20px;">You can now log in to the CebuSnaps app with your new password.
+            <p style="color: #666; margin-bottom: 20px;">You can now log in to <span id="successProjectName">the
+                    app</span> with your new password.
             </p>
         </div>
     </div>
 
     <script>
-        // Replace with your actual Supabase URL and anon key
-        const SUPABASE_URL = 'https://icjcqtchbfhpuspilgmq.supabase.co';
-        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImljamNxdGNoYmZocHVzcGlsZ21xIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzA0MDE1NDMsImV4cCI6MjA4NTk3NzU0M30.T8JjkfVMkLyNja2qbLMhsfXp3GDIZ9oEqJxtPetlIXY';
+        // Parse URL parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        const SUPABASE_URL = urlParams.get('url');
+        const SUPABASE_ANON_KEY = urlParams.get('key');
+        const PROJECT_NAME = urlParams.get('name') || 'Your App';
+
+        // Set dynamic text
+        document.getElementById('pageTitle').textContent = `Reset Password - ${PROJECT_NAME}`;
+        document.getElementById('subtitle').textContent = PROJECT_NAME;
+        document.getElementById('successProjectName').textContent = PROJECT_NAME;
 
         const { createClient } = supabase;
-        const supabaseClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        let supabaseClient;
+        if (SUPABASE_URL && SUPABASE_ANON_KEY) {
+            supabaseClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        }
 
         const loading = document.getElementById('loading');
         const resetForm = document.getElementById('resetForm');
@@ -204,6 +215,14 @@
 
         // Check if we have a valid session from the reset link
         async function init() {
+            if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+                loading.style.display = 'none';
+                resetForm.style.display = 'block';
+                passwordForm.style.display = 'none';
+                showMessage('Missing Supabase "url" or "key" in the URL parameters. Please check your link.', 'error');
+                return;
+            }
+
             try {
                 // First, check if there's a hash in the URL (Supabase sends tokens here)
                 const hashParams = new URLSearchParams(window.location.hash.substring(1));

@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Welcome to CebuSnaps!</title>
+    <title id="pageTitle">Welcome!</title>
     <style>
         * {
             margin: 0;
@@ -162,7 +162,7 @@
 <body>
     <div class="container">
         <div class="icon">🎉</div>
-        <h1>Welcome to CebuSnaps!</h1>
+        <h1 id="welcomeTitle">Welcome!</h1>
         <p class="subtitle">Your account has been created successfully</p>
 
         <div class="message-box">
@@ -176,7 +176,7 @@
                 <div class="step-number">1</div>
                 <div class="step-content">
                     <h4>Open Your Email</h4>
-                    <p>Check your inbox for an email from CebuSnaps</p>
+                    <p>Check your inbox for a verification email</p>
                 </div>
             </div>
 
@@ -191,8 +191,8 @@
             <div class="step">
                 <div class="step-number">3</div>
                 <div class="step-content">
-                    <h4>Open CebuSnaps App</h4>
-                    <p>Return to the CebuSnaps mobile app and log in with your credentials</p>
+                    <h4 id="step3Title">Open Your App</h4>
+                    <p id="step3Desc">Return to the mobile app and log in with your credentials</p>
                 </div>
             </div>
         </div>
@@ -202,9 +202,20 @@
                 Check your spam folder or wait a few minutes. The email should arrive shortly.</p>
         </div>
 
-        <div class="logo">CebuSnaps</div>
-        <div class="footer">Report. Track. Improve Cebu together.</div>
+        <div class="logo" id="logoText">Your App</div>
+        <div class="footer" id="footerText">Please verify your email to continue.</div>
     </div>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const PROJECT_NAME = urlParams.get('name') || 'Your App';
+
+        document.getElementById('pageTitle').textContent = `Welcome to ${PROJECT_NAME}!`;
+        document.getElementById('welcomeTitle').textContent = `Welcome to ${PROJECT_NAME}!`;
+        document.getElementById('step3Title').textContent = `Open ${PROJECT_NAME}`;
+        document.getElementById('step3Desc').textContent = `Return to the ${PROJECT_NAME} app and log in with your credentials`;
+        document.getElementById('logoText').textContent = PROJECT_NAME;
+    </script>
 </body>
 
 </html>
